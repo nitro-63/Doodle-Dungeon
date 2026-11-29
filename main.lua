@@ -28,6 +28,7 @@ local attackbutton
 local healbutton
 local startButton
 local retryButton
+local weaponSwitchButton
 
 local doorUpperLeftButton
 local doorUpperRightButton
@@ -36,7 +37,7 @@ local doorLowerRightButton
 local goldPileButton
 
 local goldPileX = 70 - 25 + 30 + 119
-local goldPileY = 225 + 103 - 50
+local goldPileY = 225 + 103 - 50 - 40 + 24
 
 local doorUpperLeftX = 70 - 25 + 30
 local doorUpperLeftY = 225 + 103
@@ -59,8 +60,8 @@ local roomPosX, roomPosY
 
 local function makeButtons()
     local w, h = love.graphics.getWidth(), love.graphics.getHeight()
-    attackbutton = {x = 20, y = h - 70, w = 130, h = 45, label = "Attack"}
-    healbutton = {x = 180, y = h - 70, w = 130, h = 45, label = "Heal"}
+    attackbutton = {x = 20, y = h - 70 - 100, w = 130, h = 45, label = "Attack"}
+    healbutton = {x = 26, y = 851, w = 376, h = 80, label = ""}
     startButton = {x = w / 2 - 75, y = h / 2 + 20, w = 150, h = 50, label = "Start"}
     retryButton = {x = w / 2 - 75, y = h / 2 + 40, w = 150, h = 50, label = "Play Again"}
 
@@ -70,6 +71,7 @@ local function makeButtons()
     doorLowerRightButton = {x = roomOffsetX + 317 + 105, y = roomOffsetY + 376 + 122, w = 89 * 2, h = 62 * 2, label = ""}
 
     goldPileButton = {x = roomOffsetX + 317 + 105 - 195, y = roomOffsetY + 376 + 122 - 121, w = 103 * 2, h = 71 * 2, label = ""}
+    weaponSwitchButton = {x = 487, y = 783, w = 137, h = 152, label = ""}
 end
 
 local function inButton(btn, x, y)
@@ -141,14 +143,14 @@ function love.load()
     roomPosX = 0
     roomPosY = 0
 
-    playerDrawX = 125
-    playerDrawY = 230
+    playerDrawX = 125 + 67
+    playerDrawY = 230 + 56 + 50
 
     playerVelocityX = 0
     playerVelocityY = 0
 
-    playerTargetDrawX = 125
-    playerTargetDrawY = 230
+    playerTargetDrawX = 125 + 67
+    playerTargetDrawY = 230 + 56 + 50
 
     player = Player.new()
     currentEnemy = nil
@@ -175,6 +177,12 @@ function love.load()
 
     cornerDecal_Upper = love.graphics.newImage("Assets/cornerDecal_Upper.png")
     cornerDecal_Lower = love.graphics.newImage("Assets/cornerDecal_Lower.png")
+    
+    healToken = love.graphics.newImage("Assets/heal_token.png")
+    healthBar = love.graphics.newImage("Assets/health_bar.png")
+    weaponIcon_Sword = love.graphics.newImage("Assets/weapon_icon_sword.png")
+    weaponIcon_Spear = love.graphics.newImage("Assets/weapon_icon_spear.png")
+    weaponIcon_Mace = love.graphics.newImage("Assets/weapon_icon_mace.png")
 
     playerState = "default"
 
@@ -218,6 +226,36 @@ function love.draw()
         
         love.graphics.draw(cornerDecal_Upper, 0, 0, 0, 2, 2)
         love.graphics.draw(cornerDecal_Lower, w - 20 * 2, h - 20 * 2, 0, 2, 2)
+
+        
+        love.graphics.setColor(1, 0, 0.18823529411)
+        love.graphics.rectangle("fill", 23 + 80, (h - 20 - 45 * 2) + 38, player.health * 6, 26)
+
+        if inButton(healbutton, mx, my) then
+            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+        else
+            love.graphics.setColor(1, 1, 1)
+        end
+        for i = 0, player.potions - 1 do
+            love.graphics.draw(healToken, 23 + 80 + i * 32, h - 20 - 4 - 45 * 2, 0, 2, 2)
+        end
+        love.graphics.draw(healthBar, 23, h - 20 - 45 * 2, 0, 2, 2)
+
+        if inButton(weaponSwitchButton, mx, my) then
+            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+        else
+            love.graphics.setColor(1, 1, 1)
+        end
+
+        if player.weapon.name == "Sword" then
+            love.graphics.draw(weaponIcon_Sword, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        elseif player.weapon.name == "Mace" then
+            love.graphics.draw(weaponIcon_Mace, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        else
+            love.graphics.draw(weaponIcon_Spear, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        end
+        
+        love.graphics.setColor(1, 1, 1)
         
         
         local roomForWinTest = Dungeon.getRoom(playerPos.x, playerPos.y)
@@ -293,7 +331,7 @@ function love.draw()
                         local _, _, qw, qh = enemy.quad:getViewport()
                         local scale = math.min(enemy.w / qw, enemy.h / qh)
                         love.graphics.setColor(1, 1, 1)
-                        love.graphics.draw(Enemy.sheet, enemy.quad, enemy.drawX, enemy.drawY, 0, scale, scale)
+                        love.graphics.draw(Enemy.sheet, enemy.quad, enemy.drawX, enemy.drawY, 0, 2, 2)
                     else
                         love.graphics.setColor(0.85, 0.25, 0.25)
                         love.graphics.rectangle("fill", enemy.drawX, enemy.drawY, enemy.w, enemy.h)
@@ -330,6 +368,7 @@ function love.draw()
         --drawButton(doorUpperLeftButton)
         --drawButton(doorUpperRightButton)
         --drawButton(goldPileButton)
+        --drawButton(weaponSwitchButton)
 
         love.graphics.setColor(0, 150, 0)
     
@@ -376,13 +415,14 @@ function love.draw()
             love.graphics.print(currentEnemy.name .. " HP: " .. currentEnemy.health, 20,80)
             local action = combatphase == "action"
             drawButton(attackbutton, action)
-            drawButton(healbutton, action and player.potions > 0)
 
             if combatphase == "message" then
                 love.graphics.print("Click to continue", 340, attackbutton.y + 18)
             end
         end
         
+        --drawButton(healbutton, player.potions > 0)
+
         love.graphics.setColor(0.2, 0.6, 0.1)
         love.graphics.print (tempMessage, 20, 120)
 
@@ -426,6 +466,16 @@ function love.mousepressed(x, y, button)
             tempMessage = ""
         else
             combatphase = "action"
+        end
+
+        if inButton(weaponSwitchButton, x, y) then
+            if player.weapon.name == "Sword" then
+                player.weapon = Player.weapons.mace
+            elseif player.weapon.name == "Mace" then
+                player.weapon = Player.weapons.spear
+            else
+                player.weapon = Player.weapons.sword
+            end
         end
 
     elseif state == "gameover" then
@@ -485,6 +535,21 @@ function love.mousepressed(x, y, button)
                 if inButton(goldPileButton, x, y) then
                     state = "gameover"
                 end
+            end
+
+            if inButton(weaponSwitchButton, x, y) then
+                if player.weapon.name == "Sword" then
+                    player.weapon = Player.weapons.mace
+                elseif player.weapon.name == "Mace" then
+                    player.weapon = Player.weapons.spear
+                else
+                    player.weapon = Player.weapons.sword
+                end
+            end
+
+            if inButton(healbutton, x, y) and player.potions > 0 then
+                tempMessage = Combat.usePotion(player)
+                combatphase = "message"
             end
         end
     end
