@@ -18,7 +18,6 @@ function Dungeon.getRoom(x,y)
 	if x >= 1 and x <= Dungeon.size and y >= 1 and y <= Dungeon.size then
 		return Dungeon.grid[x][y]
 	end
-	return nil
 end
 
 function Dungeon.generate(energy)
@@ -26,7 +25,8 @@ function Dungeon.generate(energy)
 	Dungeon.init()
 
 	local startX, startY = 11, 11
-	Dungeon.grid[startX][startY] = DungeonRoom.new(startX, startY)
+	local lastRoomX, lastRoomY = 0, 0
+	Dungeon.grid[startX][startY] = DungeonRoom.new(startX, startY, false)
 
 	local currentPassRooms = { {x = startX, y = startY} }
 
@@ -38,7 +38,6 @@ function Dungeon.generate(energy)
 	}
 
 	-- Room generation algorithm made with the assistance of Gemini for fine-tuning
-	-- Todo: replace with an original algorithm
 	for i = 1, energy do
         local nextPassRooms = {}
         for roomIndex, roomPos in ipairs(currentPassRooms) do
@@ -57,12 +56,17 @@ function Dungeon.generate(energy)
                 local randomIndex = math.random(#validNeighbors)
                 local chosen = table.remove(validNeighbors, randomIndex)
             
-                Dungeon.grid[chosen.x][chosen.y] = DungeonRoom.new(chosen.x, chosen.y)
+                Dungeon.grid[chosen.x][chosen.y] = DungeonRoom.new(chosen.x, chosen.y, i == 20)
+				lastRoomX = chosen.x
+				lastRoomY = chosen.y
                 table.insert(nextPassRooms, {x = chosen.x, y = chosen.y})
             end
         end
 
-        if #nextPassRooms == 0 then break end
+        if #nextPassRooms == 0 then 
+            Dungeon.grid[lastRoomX][lastRoomY] = DungeonRoom.new(lastRoomX, lastRoomY, true)
+			break 
+		end
         currentPassRooms = nextPassRooms
     end
 end

@@ -9,10 +9,11 @@ Player.weapons = {
 
 --makes player. Call once at start of run
 function Player.new()
+    local RandomWeapon = Player.RandomWeapon()
     return {
         health = 50,
         maxHealth = 50,
-        weapon = Player.weapons.spear, --current weapon. (Just as spear for damage testing)
+        weapon = Player.weapons[RandomWeapon], --changed this to make a it a random weapon everytime
         critChance = 0.07,
         potions = 1,
     }
