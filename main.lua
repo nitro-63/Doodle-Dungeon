@@ -262,7 +262,7 @@ function love.draw()
 
         if roomForWinTest then
             if roomForWinTest.isBossRoom then
-                if inButton(goldPileButton, mx, my) then
+                if inButton(goldPileButton, mx, my) and state == "map" then
                     love.graphics.setColor(0.988235, 0.729412, 0.011765)
                     playerState = "goldPile"
                     playerTargetDrawX = goldPileX
@@ -275,7 +275,7 @@ function love.draw()
         end
 
         if roomUpperLeft then
-            if inButton(doorUpperLeftButton, mx, my) then
+            if inButton(doorUpperLeftButton, mx, my) and state == "map" then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerState = "upperLeft"
                 playerTargetDrawX = doorUpperLeftX
@@ -287,7 +287,7 @@ function love.draw()
         end
         
         if roomUpperRight then
-            if inButton(doorUpperRightButton, mx, my) then
+            if inButton(doorUpperRightButton, mx, my) and state == "map" then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorUpperRightX
                 playerTargetDrawY = doorUpperRightY
@@ -299,7 +299,7 @@ function love.draw()
         end
         
         if roomLowerLeft then
-            if inButton(doorLowerLeftButton, mx, my) then
+            if inButton(doorLowerLeftButton, mx, my) and state == "map" then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorLowerLeftX
                 playerTargetDrawY = doorLowerLeftY
@@ -311,8 +311,8 @@ function love.draw()
         end
         
         if roomLowerRight then
-            if inButton(doorLowerRightButton, mx, my) then
-                love.graphics.setColor(150, 0.7, 0)
+            if inButton(doorLowerRightButton, mx, my) and state == "map" then
+                love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorLowerRightX
                 playerTargetDrawY = doorLowerRightY
                 playerState = "lowerRight"
@@ -330,7 +330,13 @@ function love.draw()
                     if Enemy.sheet and enemy.quad then
                         local _, _, qw, qh = enemy.quad:getViewport()
                         local scale = math.min(enemy.w / qw, enemy.h / qh)
-                        love.graphics.setColor(1, 1, 1)
+                        if isPointInEnemy(mx, my, enemy) and state == "map" then
+                            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+                        elseif state == "combat" and currentEnemy == enemy then
+                            love.graphics.setColor(1, 0, 0.2)
+                        else
+                            love.graphics.setColor(1, 1, 1)
+                        end
                         love.graphics.draw(Enemy.sheet, enemy.quad, enemy.drawX, enemy.drawY, 0, 2, 2)
                     else
                         love.graphics.setColor(0.85, 0.25, 0.25)

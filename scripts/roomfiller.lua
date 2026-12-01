@@ -31,10 +31,10 @@ function RoomPopulator.populateRoom(room, isStartRoom)
         for i = 1, count do
             local enemy = Enemy.new(Enemy.RandomEnemy())
             --this is the display code for the enemies should be able to be changed
-            enemy.drawX = 110 + (i - 1) * 140
-            enemy.drawY = 250
-            enemy.w = 256
-            enemy.h = 256
+            enemy.drawX = 210 + (i - 1) * 140
+            enemy.drawY = 350
+            enemy.w = Enemy.types[enemy.type].quadW * 2
+            enemy.h = Enemy.types[enemy.type].quadH * 2
             table.insert(room.enemies, enemy)
         end
     end
