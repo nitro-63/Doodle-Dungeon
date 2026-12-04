@@ -60,8 +60,8 @@ local roomPosX, roomPosY
 
 local function makeButtons()
     local w, h = love.graphics.getWidth(), love.graphics.getHeight()
-    attackbutton = {x = 20, y = h - 70 - 100, w = 130, h = 45, label = "Attack"}
-    healbutton = {x = 26, y = 851, w = 376, h = 80, label = ""}
+    attackbutton = {x = w / 2 - (130 / 2), y = (h / 2) - 150, w = 130, h = 45, label = "Attack"}
+    healbutton = {x = 26, y = 851 - 100, w = 376, h = 80, label = ""}
     startButton = {x = w / 2 - 75, y = h / 2 + 20, w = 150, h = 50, label = "Start"}
     retryButton = {x = w / 2 - 75, y = h / 2 + 40, w = 150, h = 50, label = "Play Again"}
 
@@ -71,7 +71,7 @@ local function makeButtons()
     doorLowerRightButton = {x = roomOffsetX + 317 + 105, y = roomOffsetY + 376 + 122, w = 89 * 2, h = 62 * 2, label = ""}
 
     goldPileButton = {x = roomOffsetX + 317 + 105 - 195, y = roomOffsetY + 376 + 122 - 121, w = 103 * 2, h = 71 * 2, label = ""}
-    weaponSwitchButton = {x = 487, y = 783, w = 137, h = 152, label = ""}
+    weaponSwitchButton = {x = 487, y = 783 - 100, w = 137, h = 152, label = ""}
 end
 
 local function inButton(btn, x, y)
@@ -230,34 +230,9 @@ function love.draw()
         
         love.graphics.setColor(1, 0, 0.18823529411)
         love.graphics.rectangle("fill", 23 + 80, (h - 20 - 45 * 2) + 38, player.health * 6, 26)
-
-        if inButton(healbutton, mx, my) then
-            love.graphics.setColor(0.988235, 0.729412, 0.011765)
-        else
-            love.graphics.setColor(1, 1, 1)
-        end
-        for i = 0, player.potions - 1 do
-            love.graphics.draw(healToken, 23 + 80 + i * 32, h - 20 - 4 - 45 * 2, 0, 2, 2)
-        end
-        love.graphics.draw(healthBar, 23, h - 20 - 45 * 2, 0, 2, 2)
-
-        if inButton(weaponSwitchButton, mx, my) then
-            love.graphics.setColor(0.988235, 0.729412, 0.011765)
-        else
-            love.graphics.setColor(1, 1, 1)
-        end
-
-        if player.weapon.name == "Sword" then
-            love.graphics.draw(weaponIcon_Sword, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
-        elseif player.weapon.name == "Mace" then
-            love.graphics.draw(weaponIcon_Mace, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
-        else
-            love.graphics.draw(weaponIcon_Spear, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
-        end
         
         love.graphics.setColor(1, 1, 1)
-        
-        
+
         local roomForWinTest = Dungeon.getRoom(playerPos.x, playerPos.y)
 
         if roomForWinTest then
@@ -322,6 +297,34 @@ function love.draw()
             love.graphics.draw(doorLowerRight, roomOffsetX, roomOffsetY, 0, 2, 2)
         end
 
+        
+
+        if inButton(healbutton, mx, my) then
+            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+        else
+            love.graphics.setColor(1, 1, 1)
+        end
+        for i = 0, player.potions - 1 do
+            love.graphics.draw(healToken, 23 + 80 + i * 32, h - 20 - 4 - 45 * 2, 0, 2, 2)
+        end
+        love.graphics.draw(healthBar, 23, h - 20 - 45 * 2, 0, 2, 2)
+
+        if inButton(weaponSwitchButton, mx, my) then
+            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+        else
+            love.graphics.setColor(1, 1, 1)
+        end
+
+        if player.weapon.name == "Sword" then
+            love.graphics.draw(weaponIcon_Sword, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        elseif player.weapon.name == "Mace" then
+            love.graphics.draw(weaponIcon_Mace, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        else
+            love.graphics.draw(weaponIcon_Spear, w - 20 - 72 * 2, h - 20 - 74 * 2, 0, 2, 2)
+        end
+        
+        love.graphics.setColor(1, 1, 1)
+
         --checks room for if it has enemies inside it.  has fail safe of filling a blank square if enemy sheet does not exist
         local currentRoom = Dungeon.getRoom(playerPos.x, playerPos.y)
         if currentRoom and currentRoom.enemies then
@@ -375,6 +378,7 @@ function love.draw()
         --drawButton(doorUpperRightButton)
         --drawButton(goldPileButton)
         --drawButton(weaponSwitchButton)
+        --drawButton(healbutton)
 
         love.graphics.setColor(0, 150, 0)
     
@@ -508,28 +512,28 @@ function love.mousepressed(x, y, button)
                 playerDrawY = doorLowerRightY
                 playerTargetDrawX = doorLowerRightX
                 playerTargetDrawY = doorLowerRightY
-                love.mouse.setPosition(w / 2, h / 2 + 150)
+                love.mouse.setPosition(w / 2, h / 2 + 175)
             elseif inButton(doorUpperRightButton, x, y) then
                 newY = newY - 1
                 playerDrawX = doorLowerLeftX
                 playerDrawY = doorLowerLeftY
                 playerTargetDrawX = doorLowerLeftX
                 playerTargetDrawY = doorLowerLeftY
-                love.mouse.setPosition(w / 2, h / 2 + 150)
+                love.mouse.setPosition(w / 2, h / 2 + 175)
             elseif inButton(doorLowerLeftButton, x, y) then
                 newY = newY + 1
                 playerDrawX = doorUpperRightX
                 playerDrawY = doorUpperRightY
                 playerTargetDrawX = doorUpperRightX
                 playerTargetDrawY = doorUpperRightY
-                love.mouse.setPosition(w / 2, h / 2 + 150)
+                love.mouse.setPosition(w / 2, h / 2 + 175)
             elseif inButton(doorLowerRightButton, x, y) then
                 newX = newX + 1
                 playerDrawX = doorUpperLeftX
                 playerDrawY = doorUpperLeftY
                 playerTargetDrawX = doorUpperLeftX
                 playerTargetDrawY = doorUpperLeftY
-                love.mouse.setPosition(w / 2, h / 2 + 150)
+                love.mouse.setPosition(w / 2, h / 2 + 175)
             end
         
             local targetRoom = Dungeon.getRoom(newX, newY)
@@ -537,9 +541,11 @@ function love.mousepressed(x, y, button)
                 playerPos.x, playerPos.y = newX, newY
             end
 
-            if targetRoom.isBossRoom then
-                if inButton(goldPileButton, x, y) then
-                    state = "gameover"
+            if targetRoom then
+                if targetRoom.isBossRoom then
+                    if inButton(goldPileButton, x, y) then
+                        state = "gameover"
+                    end
                 end
             end
 
