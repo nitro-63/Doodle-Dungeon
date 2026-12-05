@@ -10,7 +10,7 @@ Enemy.types = {
         name = "Slime", 
         health = 25, 
         damage = 3, 
-        dropChance = 0.20,
+        dropChance = 0.30,
         quadX = 176,
         quadY = 42,
         quadW = 53,
@@ -20,7 +20,7 @@ Enemy.types = {
         name = "Balloon",
         health = 15, 
         damage = 7, 
-        dropChance = 0.20,
+        dropChance = 0.30,
         quadX = 9,
         quadY = 12,
         quadW = 74,
@@ -30,7 +30,7 @@ Enemy.types = {
         name = "Skeleton", 
         health = 20, 
         damage = 5, 
-        dropChance = 0.20, 
+        dropChance = 0.30, 
         quadX = 91,
         quadY = 42,
         quadW = 59,
@@ -70,6 +70,10 @@ function Enemy.new(typeName)
         drawY = 0,
         w = 64,
         h = 64,
+        -- shake effect
+        shakeOffsetX = 0,
+        shakeOffsetY = 0,
+        shakeIntensity = 0
     }
 end
 

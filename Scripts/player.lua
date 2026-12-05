@@ -14,7 +14,7 @@ function Player.new()
         health = 50,
         maxHealth = 50,
         weapon = Player.weapons[RandomWeapon], --changed this to make a it a random weapon everytime
-        critChance = 0.07,
+        critChance = 0,
         potions = 1,
     }
 end

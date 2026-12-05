@@ -85,6 +85,12 @@ end
 local function drawButton(btn, enabled)
     if enabled then
         love.graphics.setColor(0, 150, 0)
+        local mx, my = love.mouse.getPosition()
+        if inButton(btn, mx, my) then
+            love.graphics.setColor(0.988235, 0.729412, 0.011765)
+        else
+            love.graphics.setColor(0, 150, 0)
+        end
     else
         love.graphics.setColor(0.5, 0.5, 0.5)
     end
@@ -166,6 +172,10 @@ function love.load()
     doorUpperRight = love.graphics.newImage("Assets/Door_UpperRight.png")
     doorLowerLeft = love.graphics.newImage("Assets/Door_LowerLeft.png")
     doorLowerRight = love.graphics.newImage("Assets/Door_LowerRight.png")
+    doorUpperLeftLocked = love.graphics.newImage("Assets/Door_UpperLeft_Locked.png")
+    doorUpperRightLocked = love.graphics.newImage("Assets/Door_UpperRight_Locked.png")
+    doorLowerLeftLocked = love.graphics.newImage("Assets/Door_LowerLeft_Locked.png")
+    doorLowerRightLocked = love.graphics.newImage("Assets/Door_LowerRight_Locked.png")
     playerSprite = love.graphics.newImage("Assets/player.png")
     playerSprite_UpperLeft = love.graphics.newImage("Assets/player_upper_left.png")
     playerSprite_UpperRight = love.graphics.newImage("Assets/player_upper_right.png")
@@ -185,6 +195,7 @@ function love.load()
     weaponIcon_Mace = love.graphics.newImage("Assets/weapon_icon_mace.png")
 
     playerState = "default"
+    visualPlayerState = "default"
 
 end
 
@@ -193,6 +204,19 @@ function love.update(dt)
     local t = 1 - math.exp(-50 * dt)
     playerDrawX = lerp(playerDrawX, playerTargetDrawX, t)
     playerDrawY = lerp(playerDrawY, playerTargetDrawY, t)
+
+    local currentRoom = Dungeon.getRoom(playerPos.x, playerPos.y)
+    if currentRoom and currentRoom.enemies then
+        for _, enemy in ipairs(currentRoom.enemies) do
+            if enemy.shakeIntensity > 0 then
+                enemy.shakeIntensity = enemy.shakeIntensity - 0.05
+                if enemy.shakeIntensity < 0 then
+                    enemy.shakeIntensity = 0
+                end
+            end
+        end
+    end
+
 end
 
 function love.draw()
@@ -234,12 +258,13 @@ function love.draw()
         love.graphics.setColor(1, 1, 1)
 
         local roomForWinTest = Dungeon.getRoom(playerPos.x, playerPos.y)
-
+        local currentRoom = Dungeon.getRoom(playerPos.x, playerPos.y)
         if roomForWinTest then
             if roomForWinTest.isBossRoom then
                 if inButton(goldPileButton, mx, my) and state == "map" then
                     love.graphics.setColor(0.988235, 0.729412, 0.011765)
                     playerState = "goldPile"
+                    visualPlayerState = "goldPile"
                     playerTargetDrawX = goldPileX
                     playerTargetDrawY = goldPileY
                 else
@@ -250,51 +275,79 @@ function love.draw()
         end
 
         if roomUpperLeft then
-            if inButton(doorUpperLeftButton, mx, my) and state == "map" then
+            if inButton(doorUpperLeftButton, mx, my) and state == "map" and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerRight")) then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
-                playerState = "upperLeft"
                 playerTargetDrawX = doorUpperLeftX
                 playerTargetDrawY = doorUpperLeftY
+                if not roomfiller.hasLivingEnemies(currentRoom) then
+                    playerState = "upperLeft"
+                end
+                visualPlayerState = "upperLeft"
             else
                 love.graphics.setColor(1, 1, 1)
             end
-            love.graphics.draw(doorUpperLeft, roomOffsetX, roomOffsetY, 0, 2, 2)
+            if (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerRight") then
+                love.graphics.draw(doorUpperLeftLocked, roomOffsetX, roomOffsetY, 0, 2, 2)
+            else
+                love.graphics.draw(doorUpperLeft, roomOffsetX, roomOffsetY, 0, 2, 2)
+            end
         end
         
         if roomUpperRight then
-            if inButton(doorUpperRightButton, mx, my) and state == "map" then
+            if inButton(doorUpperRightButton, mx, my) and state == "map" and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerLeft")) then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorUpperRightX
                 playerTargetDrawY = doorUpperRightY
-                playerState = "upperRight"
+                if not roomfiller.hasLivingEnemies(currentRoom) then
+                    playerState = "upperRight"
+                end
+                visualPlayerState = "upperRight"
             else
                 love.graphics.setColor(1, 1, 1)
             end
-            love.graphics.draw(doorUpperRight, roomOffsetX, roomOffsetY, 0, 2, 2)
+            if (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerLeft") then
+                love.graphics.draw(doorUpperRightLocked, roomOffsetX, roomOffsetY, 0, 2, 2)
+            else
+                love.graphics.draw(doorUpperRight, roomOffsetX, roomOffsetY, 0, 2, 2)
+            end
         end
         
         if roomLowerLeft then
-            if inButton(doorLowerLeftButton, mx, my) and state == "map" then
+            if inButton(doorLowerLeftButton, mx, my) and state == "map" and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperRight")) then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorLowerLeftX
                 playerTargetDrawY = doorLowerLeftY
-                playerState = "lowerLeft"
+                if not roomfiller.hasLivingEnemies(currentRoom) then
+                    playerState = "lowerLeft"
+                end
+                visualPlayerState = "lowerLeft"
             else
                 love.graphics.setColor(1, 1, 1)
             end
-            love.graphics.draw(doorLowerLeft, roomOffsetX, roomOffsetY, 0, 2, 2)
+            if (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperRight") then
+                love.graphics.draw(doorLowerLeftLocked, roomOffsetX, roomOffsetY, 0, 2, 2)
+            else
+                love.graphics.draw(doorLowerLeft, roomOffsetX, roomOffsetY, 0, 2, 2)
+            end
         end
         
         if roomLowerRight then
-            if inButton(doorLowerRightButton, mx, my) and state == "map" then
+            if inButton(doorLowerRightButton, mx, my) and state == "map" and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperLeft")) then
                 love.graphics.setColor(0.988235, 0.729412, 0.011765)
                 playerTargetDrawX = doorLowerRightX
                 playerTargetDrawY = doorLowerRightY
-                playerState = "lowerRight"
+                if not roomfiller.hasLivingEnemies(currentRoom) then
+                    playerState = "lowerRight"
+                end
+                visualPlayerState = "lowerRight"
             else
                 love.graphics.setColor(1, 1, 1)
             end
-            love.graphics.draw(doorLowerRight, roomOffsetX, roomOffsetY, 0, 2, 2)
+            if (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperLeft") then
+                love.graphics.draw(doorLowerRightLocked, roomOffsetX, roomOffsetY, 0, 2, 2)
+            else
+                love.graphics.draw(doorLowerRight, roomOffsetX, roomOffsetY, 0, 2, 2)
+            end
         end
 
         
@@ -326,7 +379,7 @@ function love.draw()
         love.graphics.setColor(1, 1, 1)
 
         --checks room for if it has enemies inside it.  has fail safe of filling a blank square if enemy sheet does not exist
-        local currentRoom = Dungeon.getRoom(playerPos.x, playerPos.y)
+        
         if currentRoom and currentRoom.enemies then
             for _, enemy in ipairs(currentRoom.enemies) do
                 if enemy.health > 0 then
@@ -340,7 +393,9 @@ function love.draw()
                         else
                             love.graphics.setColor(1, 1, 1)
                         end
-                        love.graphics.draw(Enemy.sheet, enemy.quad, enemy.drawX, enemy.drawY, 0, 2, 2)
+                        enemy.shakeOffsetX = (math.random() * 2 - 1) * enemy.shakeIntensity
+                        enemy.shakeOffsetY = (math.random() * 2 - 1) * enemy.shakeIntensity
+                        love.graphics.draw(Enemy.sheet, enemy.quad, enemy.drawX + enemy.shakeOffsetX, enemy.drawY + enemy.shakeOffsetY, 0, 2, 2)
                     else
                         love.graphics.setColor(0.85, 0.25, 0.25)
                         love.graphics.rectangle("fill", enemy.drawX, enemy.drawY, enemy.w, enemy.h)
@@ -358,15 +413,15 @@ function love.draw()
         
         love.graphics.setColor(pR, pG, pB)
 
-        if playerState == "upperLeft" then
+        if visualPlayerState == "upperLeft" then
             love.graphics.draw(playerSprite_UpperLeft, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
-        elseif playerState == "upperRight" then
+        elseif visualPlayerState == "upperRight" then
             love.graphics.draw(playerSprite_UpperRight, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
-        elseif playerState == "lowerLeft" then
+        elseif visualPlayerState == "lowerLeft" then
             love.graphics.draw(playerSprite_LowerLeft, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
-        elseif playerState == "lowerRight" then
+        elseif visualPlayerState == "lowerRight" then
             love.graphics.draw(playerSprite_LowerRight, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
-        elseif playerState == "goldPile" then
+        elseif visualPlayerState == "goldPile" then
             love.graphics.draw(playerSprite_GoldPile, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
         else
             love.graphics.draw(playerSprite, playerDrawX + roomOffsetY, playerDrawY + roomOffsetY, 0, 2, 2)
@@ -490,7 +545,7 @@ function love.mousepressed(x, y, button)
 
     elseif state == "gameover" then
         if inButton(retryButton, x, y) then
-            love.load()
+            love.event.quit("restart")
         end
     end
 
@@ -506,28 +561,28 @@ function love.mousepressed(x, y, button)
             previousY = playerPos.y;
         
             local w, h = love.graphics.getWidth(), love.graphics.getHeight()
-            if inButton(doorUpperLeftButton, x, y) then
+            if inButton(doorUpperLeftButton, x, y) and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerRight")) then
                 newX = newX - 1
                 playerDrawX = doorLowerRightX
                 playerDrawY = doorLowerRightY
                 playerTargetDrawX = doorLowerRightX
                 playerTargetDrawY = doorLowerRightY
                 love.mouse.setPosition(w / 2, h / 2 + 175)
-            elseif inButton(doorUpperRightButton, x, y) then
+            elseif inButton(doorUpperRightButton, x, y) and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "lowerLeft")) then
                 newY = newY - 1
                 playerDrawX = doorLowerLeftX
                 playerDrawY = doorLowerLeftY
                 playerTargetDrawX = doorLowerLeftX
                 playerTargetDrawY = doorLowerLeftY
                 love.mouse.setPosition(w / 2, h / 2 + 175)
-            elseif inButton(doorLowerLeftButton, x, y) then
+            elseif inButton(doorLowerLeftButton, x, y) and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperRight")) then
                 newY = newY + 1
                 playerDrawX = doorUpperRightX
                 playerDrawY = doorUpperRightY
                 playerTargetDrawX = doorUpperRightX
                 playerTargetDrawY = doorUpperRightY
                 love.mouse.setPosition(w / 2, h / 2 + 175)
-            elseif inButton(doorLowerRightButton, x, y) then
+            elseif inButton(doorLowerRightButton, x, y) and (not (roomfiller.hasLivingEnemies(currentRoom) and playerState ~= "upperLeft")) then
                 newX = newX + 1
                 playerDrawX = doorUpperLeftX
                 playerDrawY = doorUpperLeftY
@@ -545,6 +600,7 @@ function love.mousepressed(x, y, button)
                 if targetRoom.isBossRoom then
                     if inButton(goldPileButton, x, y) then
                         state = "gameover"
+                        tempMessage = "You win!"
                     end
                 end
             end

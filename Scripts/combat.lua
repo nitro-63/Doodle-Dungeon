@@ -49,6 +49,7 @@ function Combat.playerAttack(player, enemy)
     end
     
     damage = math.floor(damage)
+    enemy.shakeIntensity = damage * 2
     enemy.health = enemy.health - damage
     if enemy.health < 0 then
         enemy.health = 0
@@ -88,7 +89,12 @@ function Combat.CycleTurn(player, enemy)
     local damage, isCrit = Combat.playerAttack(player, enemy)
     local message = "You hit " .. enemy.name .. " for " .. damage .. "!"
     if isCrit then
-        message = message .. " CRIT "
+        message = message .. " Critical Hit! "
+    end
+    if Combat.getMultiplier(player.weapon.damageType, enemy.type) == Strong then
+        message = enemy.name .. " is resistant to " .. player.weapon.name .. "!\n" .. message
+    elseif Combat.getMultiplier(player.weapon.damageType, enemy.type) == Weak then
+        message = enemy.name .. " is weak to " .. player.weapon.name .. "!\n" .. message
     end
 
     if enemy.health > 0 then
